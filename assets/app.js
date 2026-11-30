@@ -369,58 +369,57 @@
   /* ---- ouverture de la page Vidéo : plein écran, les plans s'enchaînent en fondus lents ----
      l'image s'ouvre comme une paupière, chaque plan avance d'un léger travelling, sans son */
   var heroOff = null;
+  /* ---- ouverture de la page Vidéo : le showreel vertical au centre, bandes noires,
+     un texte discret de chaque côté. Démarre sans son (règle des navigateurs) ;
+     « Activer le son » reprend le film au début et la musique monte en fondu. ---- */
   function heroSync() {
     var ex = main.querySelector(".hero");
     if (mode !== "video") { if (heroOff) { heroOff(); heroOff = null; } if (ex) ex.remove(); return; }
     var st0 = main.querySelector(".st"); if (ex || !st0) return;
-    var N = 5, FIRST = 5, XF = 1.4, big = window.innerWidth * (window.devicePixelRatio || 1) > 2200;
-    var src = function (i) { return "videos/hero/" + pad(i + FIRST) + (big ? "-1440" : "") + ".mp4?v=2"; };
-    var h = document.createElement("section"); h.className = "hero";
-    h.setAttribute("aria-label", lang === "fr" ? "Extraits de films" : "Film excerpts");
-    var segs = ""; for (var s = 0; s < N; s++) segs += "<i><b></b></i>";
-    h.innerHTML = '<div class="hr-v"><video muted playsinline preload="auto" poster="videos/hero/poster.jpg?v=2" aria-hidden="true"></video><video muted playsinline preload="auto" aria-hidden="true"></video></div>' +
-      '<a class="hr-b" href="#/photographie">← ' + (lang === "fr" ? "Accueil" : "Home") + "</a>" +
-      '<div class="hr-p" aria-hidden="true">' + segs + "</div>" +
-      '<button type="button" class="hr-d" aria-label="' + (lang === "fr" ? "Voir les films" : "See the films") + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button>';
+    var fr = lang === "fr", T = {
+      on: fr ? "Activer le son" : "Sound on", off: fr ? "Couper le son" : "Sound off",
+      poem: fr ? "Des mains, des feuilles, la mer.<br>Tout ce que la lumière a bien voulu me montrer." : "Hands, leaves, the sea.<br>Everything the light was kind enough to show me.",
+      go: fr ? "Voir les films" : "See the films", home: fr ? "Accueil" : "Home" };
+    var h = document.createElement("section"); h.className = "hero sr";
+    h.setAttribute("aria-label", "Showreel 2026");
+    h.innerHTML = '<div class="sr-f"><video class="sr-v" muted playsinline loop preload="auto" poster="videos/showreel/poster.jpg?v=1"></video><i class="sr-bar" aria-hidden="true"><b></b></i></div>' +
+      '<a class="hr-b" href="#/photographie">← ' + T.home + "</a>" +
+      '<div class="sr-side sr-l"><p class="sr-k">Showreel 2026</p><p class="sr-poem">' + T.poem + "</p></div>" +
+      '<div class="sr-side sr-r"><button type="button" class="sr-snd" aria-pressed="false"><span class="sr-eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="sr-lb">' + T.on + "</span></button>" +
+      '<p class="sr-tc" aria-hidden="true"><span>00:00</span> · 00:37</p><button type="button" class="sr-go">' + T.go + " ↓</button></div>";
     st0.parentNode.insertBefore(h, st0);
     var hd0 = document.getElementById("hd"); if (hd0) h.style.marginTop = Math.round(hd0.getBoundingClientRect().height) + "px";
-    var vs = h.querySelectorAll("video"), segEl = h.querySelectorAll(".hr-p i"), cur = 0, k = 0, dead = false, vis = true, crossing = false;
-    function load(v, i) { v.src = src(i); v.load(); }
-    function play(v) { if (!vis || document.hidden) return; var pr = v.play(); if (pr && pr.catch) pr.catch(function () {}); }
-    function seg() { segEl.forEach(function (e, j) { e.classList.toggle("on", j === k); e.classList.toggle("past", j < k); }); }
-    function zoom(v) { v.classList.remove("z"); void v.offsetWidth; v.classList.add("z"); }
-    load(vs[0], 0); load(vs[1], 1);
-    vs[0].classList.add("on"); zoom(vs[0]); seg();
-    vs[0].addEventListener("playing", function () { h.classList.add("open"); }, { once: true });
-    setTimeout(function () { h.classList.add("open"); }, 2500);
-    /* fondu entre les plans, sauf 3 → 4 : coupe franche */
-    var CUT = { 2: 1 };
-    function next() {
-      if (dead || crossing) return; crossing = true;
-      var cut = !!CUT[k], a = vs[cur], b = vs[1 - cur]; k = (k + 1) % N;
-      try { b.currentTime = 0; } catch (e) {}
-      if (cut) { a.style.transition = b.style.transition = "none"; }
-      play(b); zoom(b); b.classList.add("on"); a.classList.remove("on"); seg(); cur = 1 - cur;
-      if (cut) requestAnimationFrame(function () { requestAnimationFrame(function () { a.style.transition = b.style.transition = ""; }); });
-      setTimeout(function () { crossing = false; if (dead) return; a.pause(); a.classList.remove("z"); load(a, (k + 1) % N); }, cut ? 300 : XF * 1000 + 150);
+    var v = h.querySelector("video"), btn = h.querySelector(".sr-snd"), lb = h.querySelector(".sr-lb"), bar = h.querySelector(".sr-bar b"), tc = h.querySelector(".sr-tc span");
+    var dead = false, vis = true, on = false, fadeT = null;
+    function size() { var hh = h.clientHeight, vw = Math.round(hh * 9 / 16); h.style.setProperty("--vw", vw + "px"); h.classList.toggle("tight", (h.clientWidth - vw) / 2 < 230); }
+    size(); window.addEventListener("resize", size);
+    var hi = h.clientHeight * (window.devicePixelRatio || 1) > 1400 || window.innerWidth < 768 && window.innerWidth * (window.devicePixelRatio || 1) > 800;
+    v.src = "videos/showreel/showreel-" + (hi ? "1080" : "720") + ".mp4?v=1";
+    function play() { if (!vis || document.hidden) return; var pr = v.play(); if (pr && pr.catch) pr.catch(function () {}); }
+    function fade(to, ms, done) {
+      clearInterval(fadeT); var from = v.volume, t0 = performance.now();
+      fadeT = setInterval(function () { var k = Math.min(1, (performance.now() - t0) / ms); try { v.volume = from + (to - from) * k; } catch (e) {} if (k >= 1) { clearInterval(fadeT); if (done) done(); } }, 30);
     }
-    vs.forEach(function (v) {
-      v.addEventListener("timeupdate", function () { if (v === vs[cur] && v.duration && v.currentTime > v.duration - (CUT[k] ? 0.12 : XF)) next(); });
-      v.addEventListener("ended", function () { if (v === vs[cur]) next(); });
+    function setSnd(x) { on = x; h.classList.toggle("snd", on); btn.setAttribute("aria-pressed", on ? "true" : "false"); lb.textContent = on ? T.off : T.on; }
+    btn.addEventListener("click", function () {
+      if (!on) { setSnd(true); v.muted = false; try { v.volume = 0; v.currentTime = 0; } catch (e) {} vis = true; play(); fade(1, 1600); }
+      else { setSnd(false); fade(0, 700, function () { v.muted = true; try { v.volume = 1; } catch (e) {} }); }
     });
-    play(vs[0]);
-    h.querySelector(".hr-d").addEventListener("click", function () { var y = st0.getBoundingClientRect().top + window.scrollY - 49; window.scrollTo({ top: y, behavior: reduce ? "auto" : "smooth" }); });
+    v.addEventListener("click", function () { btn.click(); });
+    function mmss(t) { t = Math.max(0, Math.floor(t || 0)); return ("0" + Math.floor(t / 60)).slice(-2) + ":" + ("0" + t % 60).slice(-2); }
+    v.addEventListener("timeupdate", function () { if (!v.duration) return; bar.style.transform = "scaleX(" + (v.currentTime / v.duration) + ")"; tc.textContent = mmss(v.currentTime); });
+    v.addEventListener("playing", function () { h.classList.add("open"); }, { once: true });
+    setTimeout(function () { h.classList.add("open"); }, 2500);
+    play();
+    h.querySelector(".sr-go").addEventListener("click", function () { var y = st0.getBoundingClientRect().top + window.scrollY - 49; window.scrollTo({ top: y, behavior: reduce ? "auto" : "smooth" }); });
     var io = "IntersectionObserver" in window ? new IntersectionObserver(function (en) {
       vis = en[0].intersectionRatio > 0.15;
-      if (vis) play(vs[cur]); else vs.forEach(function (v) { v.pause(); });
+      if (vis) play(); else v.pause();
     }, { threshold: [0, 0.15, 0.5] }) : null;
     if (io) io.observe(h);
-    var onVis = function () { if (document.hidden) vs.forEach(function (v) { v.pause(); }); else play(vs[cur]); };
+    var onVis = function () { if (document.hidden) v.pause(); else play(); };
     document.addEventListener("visibilitychange", onVis);
-    /* flèche vers le bas : elle s'efface dès qu'on commence à descendre, revient en haut de page */
-    var hd = h.querySelector(".hr-d"), onSc = function () { hd.classList.toggle("gone", window.scrollY > 30); };
-    window.addEventListener("scroll", onSc, { passive: true }); onSc(); setTimeout(function () { h.classList.add("rdy"); }, 3400);
-    heroOff = function () { dead = true; window.removeEventListener("scroll", onSc); if (io) io.disconnect(); document.removeEventListener("visibilitychange", onVis); vs.forEach(function (v) { v.pause(); v.removeAttribute("src"); v.load(); }); };
+    heroOff = function () { dead = true; clearInterval(fadeT); window.removeEventListener("resize", size); if (io) io.disconnect(); document.removeEventListener("visibilitychange", onVis); v.pause(); v.removeAttribute("src"); v.load(); };
   }
   /* changer de mode : seuls la vitrine et l'index changent */
   function setMode(m) {
