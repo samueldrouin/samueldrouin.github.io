@@ -143,10 +143,12 @@ PROJ.sort((a, b) => { const r = x => { const i = (S.ordre || []).indexOf(x); ret
 
 /* ---- morceaux communs ---- */
 const ADDR = '<p>Samuel Drouin, photographe et vidéaste · Île Maurice · <a href="mailto:samueldrouinwork@gmail.com">samueldrouinwork@gmail.com</a> · <a href="https://wa.me/23054731836">+230 5473 18 36</a></p>';
-const NAV = '<nav class="seo-nav" aria-label="Services">' + METIERS.map(m => `<a href="/${m.url}/">${esc(m.nav)}</a>`).join("") + '<a href="/video/">Vidéaste</a><a href="/etalonnage/">Étalonnage</a></nav>';
-function head({ title, desc, url, img, ld, base }) {
+const NAV = '<nav class="seo-nav" aria-label="Services"><a href="/photographe-ile-maurice/">Photographe île Maurice</a>' + METIERS.map(m => `<a href="/${m.url}/">${esc(m.nav)}</a>`).join("") + '<a href="/video/">Vidéaste</a><a href="/etalonnage/">Étalonnage</a><a href="/en/mauritius-photographer/" hreflang="en">English</a></nav>';
+function head({ title, desc, url, img, ld, base, lang, alts }) {
+  lang = lang || "fr";
+  const hl = (alts || []).map(([l, u]) => `<link rel="alternate" hreflang="${l}" href="${URL0}${u}">`).join("\n");
   return `<!DOCTYPE html>
-<html lang="fr">
+<html lang="${lang}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -156,11 +158,12 @@ ${base ? '<base href="/">\n' : ""}<title>${esc(title)}</title>
 <meta name="robots" content="index, follow, noimageindex">
 <meta name="author" content="Samuel Drouin">
 <link rel="canonical" href="${URL0}${url}">
+${hl}
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <meta name="theme-color" content="#F7F7F5">
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:site_name" content="Samuel Drouin">
-<meta property="og:locale" content="fr_FR">
+<meta property="og:locale" content="${lang === "en" ? "en_GB" : "fr_FR"}">
 <meta property="og:description" content="${esc(desc)}">
 <meta property="og:type" content="website">
 <meta property="og:url" content="${URL0}${url}">
@@ -224,40 +227,129 @@ h1{font-weight:400;font-size:clamp(34px,5.4vw,72px);line-height:1.04;letter-spac
 .g{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:28px 18px;margin-bottom:96px}.g a{text-decoration:none}.g img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;background:#ECECE8}.g b{display:block;font-weight:500;margin-top:10px}.g span{color:var(--mu);font-size:13px}
 footer{border-top:1px solid var(--ln);padding:28px 0 48px;color:var(--mu);font-size:13px}footer nav{display:flex;flex-wrap:wrap;gap:6px 16px}footer nav a{white-space:nowrap}footer p{margin:14px 0 0}
 @media(max-width:760px){.lead{grid-template-columns:1fr;gap:16px}header nav a:not(:last-child){display:none}}`;
-METIERS.forEach(m => {
-  const fam = S.familles.find(f => f.id === m.id);
-  const ps = (m.projets || (fam ? fam.projets : [])).filter(p => PROJ.includes(p));
-  if (!ps.length) return;
-  const c = cover(ps[0]);
+/* versions anglaises des métiers */
+const EN = {
+  immobilier: { url: "en/real-estate-photographer-mauritius", nav: "Real estate photographer", h1: "Real estate and hotel photographer in Mauritius",
+    title: "Real Estate Photographer in Mauritius | Villas, Hotels | Samuel Drouin",
+    desc: "Real estate photography in Mauritius: villas, hotels, residences and exceptional places, in photo, film and drone. Samuel Drouin, photographer.",
+    txt: ["A home sells first through its pictures. I photograph villas, hotels and residences in Mauritius looking for the right light: morning on a terrace, soft light entering a bedroom.",
+      "Interiors, exteriors, details, aerial drone views and short films: images made for listings, websites and social media, delivered ready to publish."] },
+  corporate: { url: "en/corporate-photographer-mauritius", nav: "Corporate photographer", h1: "Corporate photographer in Mauritius",
+    title: "Corporate Photographer in Mauritius | Business | Samuel Drouin",
+    desc: "Corporate photography in Mauritius: teams, know-how, construction sites, factories and campaigns. Corporate photo and film by Samuel Drouin.",
+    txt: ["Teams, gestures, the places where people work: I photograph companies as they are, with simplicity and precision.",
+      "Team portraits, on-site reportage, construction and workshop images, events and short films for internal and external communication, in Mauritius and abroad."] },
+  restauration: { url: "en/food-photographer-mauritius", nav: "Food photographer", h1: "Food and restaurant photographer in Mauritius",
+    title: "Food and Restaurant Photographer in Mauritius | Samuel Drouin",
+    desc: "Food photography in Mauritius: restaurants, chefs, dishes and vertical videos for social media. Samuel Drouin, photographer and filmmaker.",
+    txt: ["A plate, a chef’s gesture, the heat of an oven: I photograph and film kitchens to make people hungry, without artifice.",
+      "Dishes, dining rooms and teams, plus vertical formats for Instagram and TikTok, for restaurants and food brands in Mauritius."] },
+  bienetre: { url: "en/beauty-wellness-photographer-mauritius", nav: "Beauty and wellness", h1: "Beauty and wellness photographer in Mauritius",
+    title: "Beauty and Wellness Photographer in Mauritius | Samuel Drouin",
+    desc: "Beauty and wellness photography in Mauritius: salons, spas, treatments and academies. Photo and video by Samuel Drouin.",
+    txt: ["Precise gestures, soft light, a moment for yourself: I photograph and film beauty salons, treatments and wellness spaces.",
+      "Calm, elegant images for websites, social media and brochures, in Mauritius."] },
+  enfance: { url: "en/school-photographer-mauritius", nav: "Schools and nurseries", h1: "School and nursery photographer in Mauritius",
+    title: "School and Nursery Photographer in Mauritius | Samuel Drouin",
+    desc: "Photo and video for schools, nurseries and education projects in Mauritius: school life, children and staff. Samuel Drouin.",
+    txt: ["School life lives in simple moments: a look, a game, a raised hand. I photograph them with discretion and care.",
+      "Reportage, staff portraits and filmed interviews for schools, nurseries and education projects in Mauritius."] },
+  associations: { url: "en/event-photographer-mauritius", nav: "Events", h1: "Event and charity photographer in Mauritius",
+    title: "Event Photographer in Mauritius | Samuel Drouin",
+    desc: "Event photography in Mauritius: corporate days, charity actions and associations. Photo and video reportage by Samuel Drouin.",
+    txt: ["A charity day, a team gathered, an action that brings people together: I tell the story of events through images, close to the people.",
+      "Photo and video reportage for companies, foundations and associations in Mauritius."] },
+  terroir: { url: "en/agriculture-environment-photographer-mauritius", nav: "Agriculture and environment", h1: "Agriculture and environment photographer in Mauritius",
+    title: "Agriculture and Environment Photographer in Mauritius | Samuel Drouin",
+    desc: "Agriculture and environment photography in Mauritius: the land, those who farm it and those who protect it. Photo and film by Samuel Drouin.",
+    txt: ["The land, the hands that work it, the sea we protect: I photograph and film the people who keep the island alive, close to nature.",
+      "Reportage for growers, Mauritian local brands and environmental projects."] },
+  coulisses: { url: "en/set-photographer-mauritius", nav: "Behind the scenes", h1: "Set and behind-the-scenes photographer in Mauritius",
+    title: "Set Photographer and Behind the Scenes in Mauritius | Samuel Drouin",
+    desc: "Set photography in Mauritius: behind the scenes of commercial and film shoots, the other side of the camera. Samuel Drouin.",
+    txt: ["The other side of the camera: the crew, the light being set, the wait before the take. I photograph behind the scenes of commercial shoots.",
+      "Images for brands, productions and agencies, in Mauritius and abroad."] },
+  drone: { url: "en/drone-photographer-mauritius", nav: "Drone", h1: "Drone photo and video in Mauritius",
+    title: "Drone Photographer in Mauritius | Aerial Photo and Video | Samuel Drouin",
+    desc: "Aerial drone photography and video in Mauritius: lagoons, coastlines, villas, hotels and landscapes from above. Samuel Drouin.",
+    txt: ["Seen from the sky, the island changes shape: the lagoon draws itself, the coast becomes a line, a villa finds its place in the landscape.",
+      "Aerial photos and videos for real estate, hospitality, tourism and brand films, in Mauritius and Rodrigues."] },
+  regard: { url: "en/travel-portrait-photography", nav: "Travel and portrait", h1: "Travel, landscape and portrait",
+    title: "Travel, Landscape and Portrait Photography | Samuel Drouin",
+    desc: "Samuel Drouin’s personal work: travel photography in Nepal and beyond, landscapes, portraits and nature.",
+    txt: ["What I photograph for myself: faraway streets, faces, light on a landscape.",
+      "This is where my eye is shaped, before I put it at the service of brands and places."] }
+};
+const HUB = {
+  fr: { url: "photographe-ile-maurice", h1: "Photographe à l’île Maurice",
+    title: "Photographe île Maurice | Samuel Drouin, photographe et vidéaste mauricien",
+    desc: "Samuel Drouin, photographe et vidéaste à l’île Maurice : immobilier, hôtels, entreprises, restaurants, portraits, drone et films de marque. Devis rapide.",
+    txt: ["Je suis photographe et vidéaste, installé à l’île Maurice. Je cherche la lumière juste plutôt que la lumière parfaite : un matin sur la mangrove, un geste de la main, une équipe au travail, une maison qui s’éveille.",
+      "Villas et hôtels, entreprises, restaurants, beauté, écoles, événements, prises de vue par drone et films de marque : je travaille partout sur l’île, de Port-Louis à Grand Baie, de Tamarin à Belle Mare, ainsi qu’à Rodrigues."],
+    sec: "Ce que je photographie", quote: "Demander un devis", lang: "fr", other: "en" },
+  en: { url: "en/mauritius-photographer", h1: "Photographer in Mauritius",
+    title: "Mauritius Photographer | Samuel Drouin, Photographer and Filmmaker in Mauritius",
+    desc: "Samuel Drouin, photographer and filmmaker based in Mauritius: real estate, hotels, corporate, restaurants, portraits, drone and brand films. Quick quote.",
+    txt: ["I am a photographer and filmmaker based in Mauritius. I look for the right light rather than the perfect one: a morning over the mangrove, a hand at work, a team on set, a house waking up.",
+      "Villas and hotels, companies, restaurants, beauty, schools, events, drone shoots and brand films: I work all over the island, from Port Louis to Grand Baie, from Tamarin to Belle Mare, and in Rodrigues."],
+    sec: "What I photograph", quote: "Get a quote", lang: "en", other: "fr" }
+};
+const HDR = { fr: '<header><a href="/">Samuel Drouin</a><nav><a href="/#/photographie">Photographie</a><a href="/video/">Vidéo</a><a href="/info/">Contact</a><a href="/en/mauritius-photographer/" hreflang="en">EN</a></nav></header>',
+  en: '<header><a href="/">Samuel Drouin</a><nav><a href="/#/photographie">Photography</a><a href="/video/">Video</a><a href="/info/">Contact</a><a href="/photographe-ile-maurice/" hreflang="fr">FR</a></nav></header>' };
+const ADDR_EN = ADDR.replace("photographe et vidéaste · Île Maurice", "photographer and filmmaker · Mauritius");
+function footNav(lang, skip) {
+  const L1 = lang === "en" ? [[HUB.en.url, "Mauritius photographer"], ...METIERS.map(m => [EN[m.id].url, EN[m.id].nav])] :
+    [[HUB.fr.url, "Photographe île Maurice"], ...METIERS.map(m => [m.url, m.nav]), ["video", "Vidéaste"], ["etalonnage", "Étalonnage"]];
+  return "<nav>" + L1.filter(x => x[0] !== skip).map(x => `<a href="/${x[0]}/">${esc(x[1])}</a>`).join("") + "</nav>";
+}
+function landing({ lang, url, alt, title, desc, h1, txt, cards, sec, quote, img, svcName }) {
   const ld = { "@context": "https://schema.org", "@graph": [
-    { "@type": "Service", name: m.h1, serviceType: m.nav, description: m.desc, url: URL0 + m.url + "/",
-      provider: { "@type": "ProfessionalService", "@id": URL0 + "#business", name: "Samuel Drouin, photographe et vidéaste", url: URL0, telephone: "+230 5473 1836", email: "samueldrouinwork@gmail.com", address: { "@type": "PostalAddress", addressCountry: "MU" } },
-      areaServed: { "@type": "Country", name: "Mauritius" } },
-    crumbs([["Accueil", ""], [m.nav, m.url + "/"]])] };
-  const cards = ps.map(p => { const x = cover(p); return `<a href="/photographie/${p}/"><img src="/${src(p, x, true)}" loading="lazy" alt="${esc(L(proj(p).titre) + ", " + m.nav.toLowerCase() + ", Samuel Drouin, île Maurice")}"><b>${esc(L(proj(p).titre))}</b><span>${images(p).length} photos</span></a>`; }).join("");
-  const others = METIERS.filter(x => x !== m).map(x => `<a href="/${x.url}/">${esc(x.nav)}</a>`).join("");
-  write(m.url + "/index.html", head({ title: m.title, desc: m.desc, url: m.url + "/", img: src(ps[0], c), ld }) +
+    { "@type": "Service", name: h1, description: desc, url: URL0 + url + "/", inLanguage: lang,
+      provider: { "@type": "ProfessionalService", "@id": URL0 + "#business", name: "Samuel Drouin", url: URL0, telephone: "+230 5473 1836", email: "samueldrouinwork@gmail.com", address: { "@type": "PostalAddress", addressCountry: "MU" } },
+      areaServed: { "@type": "Country", name: "Mauritius" }, serviceType: svcName || h1 },
+    crumbs([[lang === "en" ? "Home" : "Accueil", ""], [h1, url + "/"]])] };
+  const alts = [[lang, url + "/"], [lang === "en" ? "fr" : "en", alt + "/"], ["x-default", (lang === "fr" ? url : alt) + "/"]];
+  write(url + "/index.html", head({ title, desc, url: url + "/", img, ld, lang, alts }) +
 `<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500&display=swap" rel="stylesheet">
-<style>${CSS}</style>
+<style>${CSS}.sec{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--mu);margin:0 0 18px}</style>
 </head>
 <body>
 <div class="w">
-<header><a href="/">Samuel Drouin</a><nav><a href="/#/photographie">Photographie</a><a href="/video/">Vidéo</a><a href="/info/">Contact</a></nav></header>
+${HDR[lang]}
 <main>
-<h1>${esc(m.h1)}</h1>
-<div class="lead">${m.txt.map(p => `<p>${esc(p)}</p>`).join("")}</div>
-<p class="cta"><a href="https://wa.me/23054731836">Demander un devis</a><a href="mailto:samueldrouinwork@gmail.com">samueldrouinwork@gmail.com</a></p>
-<section class="g" aria-label="Projets">${cards}</section>
+<h1>${esc(h1)}</h1>
+<div class="lead">${txt.map(p => `<p>${esc(p)}</p>`).join("")}</div>
+<p class="cta"><a href="https://wa.me/23054731836">${esc(quote)}</a><a href="mailto:samueldrouinwork@gmail.com">samueldrouinwork@gmail.com</a></p>
+${sec ? `<p class="sec">${esc(sec)}</p>` : ""}<section class="g" aria-label="${lang === "en" ? "Projects" : "Projets"}">${cards}</section>
 </main>
-<footer><nav>${others}<a href="/video/">Vidéaste</a><a href="/etalonnage/">Étalonnage</a></nav>${ADDR}</footer>
+<footer>${footNav(lang, url)}${lang === "en" ? ADDR_EN : ADDR}</footer>
 </div>
 </body>
 </html>
 `);
-  urls.push([m.url + "/", 0.9]);
+  urls.push([url + "/", lang === "fr" ? 0.9 : 0.8]);
+}
+const projCard = (p, lang, label) => { const x = cover(p), n = images(p).length; const t = lang === "en" && proj(p).titre.en ? proj(p).titre.en : L(proj(p).titre);
+  return `<a href="/photographie/${p}/"><img src="/${src(p, x, true)}" loading="lazy" alt="${esc(t + ", " + label + ", Samuel Drouin, " + (lang === "en" ? "Mauritius" : "île Maurice"))}"><b>${esc(t)}</b><span>${n} photos</span></a>`; };
+METIERS.forEach(m => {
+  const fam = S.familles.find(f => f.id === m.id);
+  const ps = (m.projets || (fam ? fam.projets : [])).filter(p => PROJ.includes(p));
+  if (!ps.length) return;
+  const img = src(ps[0], cover(ps[0])), e = EN[m.id];
+  landing({ lang: "fr", url: m.url, alt: e.url, title: m.title, desc: m.desc, h1: m.h1, txt: m.txt, img, svcName: m.nav,
+    cards: ps.map(p => projCard(p, "fr", m.nav.toLowerCase())).join(""), quote: "Demander un devis" });
+  landing({ lang: "en", url: e.url, alt: m.url, title: e.title, desc: e.desc, h1: e.h1, txt: e.txt, img, svcName: e.nav,
+    cards: ps.map(p => projCard(p, "en", e.nav.toLowerCase())).join(""), quote: "Get a quote" });
 });
-
+/* pages « Photographe île Maurice » / « Mauritius photographer » : un métier par carte */
+["fr", "en"].forEach(lg => {
+  const H = HUB[lg], o = HUB[H.other];
+  const cards = METIERS.map(m => { const fam = S.familles.find(f => f.id === m.id); const ps = (m.projets || (fam ? fam.projets : [])).filter(p => PROJ.includes(p)); if (!ps.length) return "";
+    const x = cover(ps[0]), u = lg === "en" ? EN[m.id].url : m.url, t = lg === "en" ? EN[m.id].h1 : m.h1;
+    return `<a href="/${u}/"><img src="/${src(ps[0], x, true)}" loading="lazy" alt="${esc(t)}"><b>${esc(lg === "en" ? EN[m.id].nav : m.nav)}</b><span>${ps.length} ${lg === "en" ? (ps.length > 1 ? "projects" : "project") : (ps.length > 1 ? "projets" : "projet")}</span></a>`; }).join("");
+  landing({ lang: lg, url: H.url, alt: o.url, title: H.title, desc: H.desc, h1: H.h1, txt: H.txt, cards, sec: H.sec, quote: H.quote, img: "og.jpg", svcName: lg === "en" ? "Photography and videography" : "Photographie et vidéo" });
+});
 /* ---- 4. accueil : liens lisibles + sitemap ---- */
 let home = html0.replace(/https:\/\/(?:www\.)?(?:samueldrouin\.github\.io|samueldrouin\.com)\//g, URL0);
 if (!/Content-Security-Policy/.test(home)) home = home.replace('<meta name="viewport" content="width=device-width, initial-scale=1">', '<meta name="viewport" content="width=device-width, initial-scale=1">\n' + CSP);
