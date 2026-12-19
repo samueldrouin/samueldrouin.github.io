@@ -142,7 +142,7 @@ const PROJ = []; S.sections.forEach(s => s.projets.forEach(p => { if (proj(p) &&
 PROJ.sort((a, b) => { const r = x => { const i = (S.ordre || []).indexOf(x); return i < 0 ? 1000 : i; }; return r(a) - r(b); });
 
 /* ---- morceaux communs ---- */
-const ADDR = '<p>Samuel Drouin, photographe et vidéaste · Île Maurice · <a href="mailto:samueldrouinwork@gmail.com">samueldrouinwork@gmail.com</a> · <a href="https://wa.me/23054731836">+230 5473 18 36</a></p>';
+const ADDR = '<p>Samuel Drouin, photographe et vidéaste · Île Maurice · <a href="mailto:samueldrouinwork@gmail.com">samueldrouinwork@gmail.com</a> · <a href="tel:+23054731836">+230 5473 18 36</a></p>';
 const NAV = '<nav class="seo-nav" aria-label="Services"><a href="/photographe-ile-maurice/">Photographe île Maurice</a>' + METIERS.map(m => `<a href="/${m.url}/">${esc(m.nav)}</a>`).join("") + '<a href="/video/">Vidéaste</a><a href="/etalonnage/">Étalonnage</a><a href="/en/mauritius-photographer/" hreflang="en">English</a></nav>';
 function head({ title, desc, url, img, ld, base, lang, alts }) {
   lang = lang || "fr";
@@ -223,7 +223,7 @@ urls.push(["info/", 0.8]);
 const CSS = `:root{--bg:#F7F7F5;--tx:#141414;--mu:#8E8E89;--ln:rgba(20,20,20,.12)}*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.6 "Inter Tight",system-ui,sans-serif}a{color:inherit}
 .w{max-width:1240px;margin:0 auto;padding:0 clamp(20px,4vw,40px)}header{display:flex;justify-content:space-between;align-items:center;height:64px;border-bottom:1px solid var(--ln)}header a{text-decoration:none}header nav a{margin-left:22px;color:var(--mu)}header nav a:hover{color:var(--tx)}
 h1{font-weight:400;font-size:clamp(34px,5.4vw,72px);line-height:1.04;letter-spacing:-.02em;margin:clamp(48px,9vw,120px) 0 28px;max-width:15ch}.lead{display:grid;grid-template-columns:1fr 1fr;gap:40px;max-width:980px;color:#3c3c39;font-size:17px}.lead p{margin:0}
-.cta{margin:36px 0 clamp(56px,8vw,96px)}.cta a{display:inline-block;margin-right:12px;padding:12px 20px;border:1px solid var(--tx);border-radius:99px;text-decoration:none}.cta a:first-child{background:var(--tx);color:var(--bg)}
+.cta{margin:36px 0 clamp(56px,8vw,96px)}.cta a{display:inline-block;margin-right:12px;padding:12px 20px;border:1px solid var(--tx);border-radius:99px;text-decoration:none}.cta a:first-child{background:var(--tx);color:var(--bg)}.cta a.lk{border:0;padding:12px 4px;color:var(--mu)}.cta a.lk:hover{color:var(--tx)}
 .g{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:28px 18px;margin-bottom:96px}.g a{text-decoration:none}.g img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;background:#ECECE8}.g b{display:block;font-weight:500;margin-top:10px}.g span{color:var(--mu);font-size:13px}
 footer{border-top:1px solid var(--ln);padding:28px 0 48px;color:var(--mu);font-size:13px}footer nav{display:flex;flex-wrap:wrap;gap:6px 16px}footer nav a{white-space:nowrap}footer p{margin:14px 0 0}
 @media(max-width:760px){.lead{grid-template-columns:1fr;gap:16px}header nav a:not(:last-child){display:none}}`;
@@ -320,7 +320,7 @@ ${HDR[lang]}
 <main>
 <h1>${esc(h1)}</h1>
 <div class="lead">${txt.map(p => `<p>${esc(p)}</p>`).join("")}</div>
-<p class="cta"><a href="https://wa.me/23054731836">${esc(quote)}</a><a href="mailto:samueldrouinwork@gmail.com">samueldrouinwork@gmail.com</a></p>
+<p class="cta"><a href="mailto:samueldrouinwork@gmail.com?subject=${encodeURIComponent(lang === "en" ? "Quote request" : "Demande de devis")}">${esc(quote)}</a><a href="/#/photographie">${lang === "en" ? "See the portfolio" : "Voir le portfolio"}</a></p>
 ${sec ? `<p class="sec">${esc(sec)}</p>` : ""}<section class="g" aria-label="${lang === "en" ? "Projects" : "Projets"}">${cards}</section>
 </main>
 <footer>${footNav(lang, url)}${lang === "en" ? ADDR_EN : ADDR}</footer>
