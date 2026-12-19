@@ -37,6 +37,7 @@ const src = (slug, x, small) => "photos/" + proj(slug).dossier + (small ? "/min/
 /* ---- métiers : une page d'atterrissage chacun ---- */
 const METIERS = [
   { id: "immobilier", url: "photographe-immobilier-maurice", nav: "Photographe immobilier",
+    projets: ["ocean-villa", "villa-anahita", "villa-horizon", "villa-la-plage", "le-dalblair", "bluemoon-villa", "yesterday-rodrigues", "details"],
     h1: "Photographe immobilier et hôtelier à l’île Maurice",
     title: "Photographe immobilier à l’île Maurice | Villas, hôtels | Samuel Drouin",
     desc: "Photographie immobilière à l’île Maurice : villas, hôtels, résidences et lieux d’exception, en photo, en film et par drone. Samuel Drouin, photographe.",
@@ -88,7 +89,10 @@ const METIERS = [
     h1: "Photo et vidéo par drone à l’île Maurice",
     title: "Photographe drone à l’île Maurice | Photo et vidéo aérienne | Samuel Drouin",
     desc: "Photographie et vidéo aérienne par drone à l’île Maurice : lagons, côtes, villas, hôtels et paysages vus du ciel. Samuel Drouin.",
-    projets: ["drone", "les-paletuviers", "paysage", "vert-nature"],
+    projets: ["drone"], photos: "drone",
+    video: { src: "videos/les-paletuviers/film-1-720.mp4", poster: "videos/les-paletuviers/film-1-drone.jpg", href: "/photographie/les-paletuviers/",
+      fr: ["En mouvement", "Les Palétuviers, I. Le lac", "Un vol lent au-dessus de la mangrove, juste avant que le jour commence.", "Voir le projet →"],
+      en: ["In motion", "Les Palétuviers, I. The lake", "A slow flight over the mangrove, just before the day begins.", "See the project →"] },
     txt: ["Vue du ciel, l’île change de forme : le lagon se dessine, la côte devient une ligne, une villa trouve sa place dans le paysage.",
       "Photos et vidéos aériennes pour l’immobilier, l’hôtellerie, le tourisme et les films de marque, à l’île Maurice et à Rodrigues."] },
   { id: "regard", url: "photographe-voyage-portrait", nav: "Voyage et portrait",
@@ -302,7 +306,7 @@ function footNav(lang, skip) {
     [[HUB.fr.url, "Photographe île Maurice"], ...METIERS.map(m => [m.url, m.nav]), ["video", "Vidéaste"], ["etalonnage", "Étalonnage"]];
   return "<nav>" + L1.filter(x => x[0] !== skip).map(x => `<a href="/${x[0]}/">${esc(x[1])}</a>`).join("") + "</nav>";
 }
-function landing({ lang, url, alt, title, desc, h1, txt, cards, sec, quote, img, svcName }) {
+function landing({ lang, url, alt, title, desc, h1, txt, cards, sec, quote, img, svcName, video }) {
   const ld = { "@context": "https://schema.org", "@graph": [
     { "@type": "Service", name: h1, description: desc, url: URL0 + url + "/", inLanguage: lang,
       provider: { "@type": "ProfessionalService", "@id": URL0 + "#business", name: "Samuel Drouin", url: URL0, telephone: "+230 5473 1836", email: "samueldrouinwork@gmail.com", address: { "@type": "PostalAddress", addressCountry: "MU" } },
@@ -312,7 +316,7 @@ function landing({ lang, url, alt, title, desc, h1, txt, cards, sec, quote, img,
   write(url + "/index.html", head({ title, desc, url: url + "/", img, ld, lang, alts }) +
 `<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500&display=swap" rel="stylesheet">
-<style>${CSS}.sec{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--mu);margin:0 0 18px}</style>
+<style>${CSS}[hidden]{display:none!important}.vd{display:grid;grid-template-columns:auto 1fr;gap:clamp(28px,5vw,72px);align-items:end;margin:0 0 clamp(56px,8vw,96px)}.vd figure{position:relative;margin:0;height:min(78vh,720px);aspect-ratio:9/16;background:#141414}.vd video{display:block;width:100%;height:100%;object-fit:cover}.vd-s{position:absolute;right:12px;bottom:12px;width:36px;height:36px;display:grid;place-items:center;border:0;border-radius:50%;background:rgba(0,0,0,.3);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);color:#fff;cursor:pointer}.vd-s svg{width:19px;height:19px}.vd .w{display:none}.vd figure.on .w{display:inline}.vd figure.on .x{display:none}.vd-t{max-width:34ch;padding-bottom:6px}.vd-h{font-size:clamp(24px,2.6vw,34px);line-height:1.15;letter-spacing:-.01em;margin:0 0 12px}.vd-p{color:#3c3c39;margin:0 0 18px}.vd-t a{color:var(--mu);text-decoration:none}.vd-t a:hover{color:var(--tx)}@media(max-width:760px){.vd{grid-template-columns:1fr}.vd figure{height:auto;width:100%}}.dv{position:fixed;inset:0;z-index:9;display:grid;place-items:center;padding:20px;background:rgba(20,20,20,.38);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}.dv-b{position:relative;width:min(440px,100%);background:var(--bg);padding:36px 32px 30px;box-shadow:0 30px 80px rgba(0,0,0,.25)}.dv-x{position:absolute;top:10px;right:14px;border:0;background:none;font-size:26px;line-height:1;color:var(--mu);cursor:pointer}.dv-t{margin:0 0 6px;font-size:24px;letter-spacing:-.01em}.dv-s{margin:0 0 22px;color:var(--mu)}.dv-m{margin:0 0 22px;padding:14px 16px;border:1px solid var(--ln);font-size:17px;user-select:all;word-break:break-all}.dv-a{display:flex;flex-wrap:wrap;gap:10px}.dv-a>*{font:inherit;padding:11px 18px;border-radius:99px;border:1px solid var(--tx);text-decoration:none;cursor:pointer}.dv-c{background:var(--tx);color:var(--bg)}.dv-o{background:none;color:var(--tx)}.mz{columns:3 300px;column-gap:14px;margin:-96px 0 96px}.mz a{display:block;margin:0 0 14px;break-inside:avoid}.mz img{display:block;width:100%;height:auto;background:#ECECE8}.mz span{display:block;font-size:13px;color:var(--mu);margin-top:7px}.sec{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--mu);margin:0 0 18px}</style>
 </head>
 <body>
 <div class="w">
@@ -320,11 +324,30 @@ ${HDR[lang]}
 <main>
 <h1>${esc(h1)}</h1>
 <div class="lead">${txt.map(p => `<p>${esc(p)}</p>`).join("")}</div>
-<p class="cta"><a href="mailto:samueldrouinwork@gmail.com?subject=${encodeURIComponent(lang === "en" ? "Quote request" : "Demande de devis")}">${esc(quote)}</a><a href="/#/photographie">${lang === "en" ? "See the portfolio" : "Voir le portfolio"}</a></p>
-${sec ? `<p class="sec">${esc(sec)}</p>` : ""}<section class="g" aria-label="${lang === "en" ? "Projects" : "Projets"}">${cards}</section>
+<p class="cta"><a class="q" href="mailto:samueldrouinwork@gmail.com?subject=${encodeURIComponent(lang === "en" ? "Quote request" : "Demande de devis")}">${esc(quote)}</a><a href="/#/photographie">${lang === "en" ? "See the portfolio" : "Voir le portfolio"}</a></p>
+${video ? `<section class="vd"><figure><video src="/${video.src}" poster="/${video.poster}" muted autoplay loop playsinline preload="metadata" aria-label="${esc(video[lang][1])}"></video><button type="button" class="vd-s" aria-label="${lang === "en" ? "Sound on" : "Activer le son"}" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.2L12 5.5v13l-4.8-4H4z" fill="currentColor"/><path class="w" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.6 7.6 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path class="x" d="M16 9.5l5 5M21 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button></figure><div class="vd-t"><p class="sec">${esc(video[lang][0])}</p><p class="vd-h">${esc(video[lang][1])}</p><p class="vd-p">${esc(video[lang][2])}</p><a href="${video.href}">${esc(video[lang][3])}</a></div></section>
+<script>(function(){var f=document.querySelector(".vd figure"),v=f.querySelector("video"),b=f.querySelector(".vd-s");b.addEventListener("click",function(){v.muted=!v.muted;if(!v.muted){v.currentTime=0;v.play();}f.classList.toggle("on",!v.muted);b.setAttribute("aria-pressed",String(!v.muted));});
+if("IntersectionObserver"in window)new IntersectionObserver(function(e){e[0].isIntersecting?v.play().catch(function(){}):v.pause();}).observe(v);})();</script>
+` : ""}${sec ? `<p class="sec">${esc(sec)}</p>` : ""}<section class="g" aria-label="${lang === "en" ? "Projects" : "Projets"}">${cards}</section>
 </main>
 <footer>${footNav(lang, url)}${lang === "en" ? ADDR_EN : ADDR}</footer>
 </div>
+<div class="dv" id="dv" hidden><div class="dv-b" role="dialog" aria-modal="true" aria-labelledby="dv-t">
+<button type="button" class="dv-x" aria-label="${lang === "en" ? "Close" : "Fermer"}">×</button>
+<p class="dv-t" id="dv-t">${esc(quote)}</p>
+<p class="dv-s">${lang === "en" ? "Write to me, I usually reply within the day." : "Écrivez-moi, je réponds en général dans la journée."}</p>
+<p class="dv-m">samueldrouinwork@gmail.com</p>
+<div class="dv-a"><button type="button" class="dv-c">${lang === "en" ? "Copy address" : "Copier l’adresse"}</button><a class="dv-o" href="mailto:samueldrouinwork@gmail.com?subject=${encodeURIComponent(lang === "en" ? "Quote request" : "Demande de devis")}">${lang === "en" ? "Open my mail app" : "Ouvrir ma messagerie"}</a></div>
+</div></div>
+<script>(function(){var d=document.getElementById("dv"),c=d.querySelector(".dv-c"),L0=c.textContent,last=null;
+function op(e){e.preventDefault();last=document.activeElement;d.hidden=false;c.focus();}
+function cl(){d.hidden=true;c.textContent=L0;if(last)last.focus();}
+document.querySelectorAll("a.q").forEach(function(a){a.addEventListener("click",op);});
+d.addEventListener("click",function(e){if(e.target===d||e.target.closest(".dv-x"))cl();});
+document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!d.hidden)cl();});
+c.addEventListener("click",function(){var m="samueldrouinwork@gmail.com",ok=function(){c.textContent="${lang === "en" ? "Copied ✓" : "Copiée ✓"}";};
+try{navigator.clipboard.writeText(m).then(ok,function(){fb();});}catch(e){fb();}
+function fb(){var r=document.createRange();r.selectNodeContents(d.querySelector(".dv-m"));var s=getSelection();s.removeAllRanges();s.addRange(r);try{document.execCommand("copy");ok();}catch(e){}}});})();</script>
 </body>
 </html>
 `);
@@ -337,10 +360,18 @@ METIERS.forEach(m => {
   const ps = (m.projets || (fam ? fam.projets : [])).filter(p => PROJ.includes(p));
   if (!ps.length) return;
   const img = src(ps[0], cover(ps[0])), e = EN[m.id];
+  const gal = lg => {
+    /* les vraies photos du métier : chaque projet donne ses premières images (ordre choisi sur le site) */
+    const per = m.photos ? 99 : Math.max(3, Math.min(8, Math.ceil(24 / ps.length)));
+    const items = []; ps.forEach(p => ordered(p).slice(0, per).forEach((x, i) => items.push([p, x, i])));
+    const nm = p => lg === "en" && proj(p).titre.en ? proj(p).titre.en : L(proj(p).titre);
+    return '</section><section class="mz" aria-label="Photos">' + items.map(([p, x, i]) =>
+      `<a href="/photographie/${p}/"><img src="/${src(p, x, true)}" width="${x[1]}" height="${x[2]}" loading="lazy" alt="${esc(nm(p) + ", " + (lg === "en" ? e.nav : m.nav).toLowerCase() + ", " + (lg === "en" ? "Mauritius" : "île Maurice") + ", Samuel Drouin")}">${!m.photos && i === 0 ? `<span>${esc(nm(p))}</span>` : ""}</a>`).join("");
+  };
   landing({ lang: "fr", url: m.url, alt: e.url, title: m.title, desc: m.desc, h1: m.h1, txt: m.txt, img, svcName: m.nav,
-    cards: ps.map(p => projCard(p, "fr", m.nav.toLowerCase())).join(""), quote: "Demander un devis" });
+    cards: gal("fr"), quote: "Demander un devis", video: m.video });
   landing({ lang: "en", url: e.url, alt: m.url, title: e.title, desc: e.desc, h1: e.h1, txt: e.txt, img, svcName: e.nav,
-    cards: ps.map(p => projCard(p, "en", e.nav.toLowerCase())).join(""), quote: "Get a quote" });
+    cards: gal("en"), quote: "Get a quote", video: m.video });
 });
 /* pages « Photographe île Maurice » / « Mauritius photographer » : un métier par carte */
 ["fr", "en"].forEach(lg => {
