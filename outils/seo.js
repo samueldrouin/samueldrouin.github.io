@@ -163,7 +163,7 @@ ${hl}
 <meta name="theme-color" content="#F7F7F5">
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:site_name" content="Samuel Drouin">
-<meta property="og:locale" content="${lang === "en" ? "en_GB" : "fr_FR"}">
+<meta property="og:locale" content="${lang === "en" ? "en_US" : "fr_FR"}">
 <meta property="og:description" content="${esc(desc)}">
 <meta property="og:type" content="website">
 <meta property="og:url" content="${URL0}${url}">

@@ -138,7 +138,7 @@ window.SITE = {
     "villa-la-plage": { titre: "Villa La Plage", dossier: "immobilier/villa-la-plage", couverture: "01" },
     "bluemoon-villa": { titre: "Bluemoon Villa", dossier: "immobilier/bluemoon-villa", couverture: "05" },
     "details": { titre: { fr: "Détails", en: "Details" }, dossier: "immobilier/details", couverture: "24" },
-    "etalonnage": { titre: { fr: "Étalonnage, Node DRT", en: "Colour grading, Node DRT" }, dossier: "etalonnage", couverture: "09" }
+    "etalonnage": { titre: { fr: "Étalonnage, Node DRT", en: "Color grading, Node DRT" }, dossier: "etalonnage", couverture: "09" }
   },
 
   // Photos de l'accueil d'origine (sans les affiches ni les collages), pour la visionneuse de l'accueil.
