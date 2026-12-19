@@ -13,7 +13,7 @@ window.SITES = [
     titre: "Samuel Drouin",
     sous: { fr: "Photographie et film, île Maurice", en: "Photography and film, Mauritius" },
     annee: "2026",
-    lien: "https://samueldrouin.github.io/",
+    lien: "https://samueldrouin.com/",
     img: { d: "img/sd-d.jpg", d2: "img/sdv-d.jpg", m: "img/sd-m.jpg" },
     texte: {
       fr: "Mon propre portfolio, et le terrain où tout a été affiné : plus de quarante projets photo, et une page vidéo qui s’ouvre en plein écran.",

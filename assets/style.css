@@ -874,3 +874,10 @@ html[data-th=v2] .ex-wall::before{display:block;opacity:1;width:min(1000px,92%);
 @media (max-width:600px){.ixms{display:flex;flex-direction:column;columns:auto}}
 .whw{align-items:center}.whw .home{margin:-6px 0 -6px -2px}
 .ph .meta .back{display:none!important}
+
+/* référencement : texte discret sous les pages d'atterrissage, liens des services */
+.seo-txt{max-width:72ch;margin:72px auto 0;padding:0 var(--pad,20px);font-size:13px;line-height:1.7;color:var(--mute)}
+.seo-txt h2{font-size:13px;font-weight:500;margin:0 0 6px;color:var(--tx)}
+.seo-txt p{margin:0 0 8px}.seo-txt a{color:inherit}
+.seo-nav{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 18px;padding:18px var(--pad,20px) 90px;font-size:12px;color:var(--mute)}
+.seo-nav a{color:inherit;text-decoration:none}.seo-nav a:hover{color:var(--tx)}

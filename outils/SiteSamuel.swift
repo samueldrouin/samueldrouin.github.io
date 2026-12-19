@@ -11,7 +11,7 @@ enum Chemins {
     static let home = FileManager.default.homeDirectoryForCurrentUser
     static let site = home.appendingPathComponent("Documents/samuel-drouin-site", isDirectory: true)
     static let boite = home.appendingPathComponent("Documents/samuel-drouin-nouveaux-projets", isDirectory: true)
-    static let enLigne = URL(string: "https://samueldrouin.github.io/")!
+    static let enLigne = URL(string: "https://samueldrouin.com/")!
     static let depot = "https://github.com/samueldrouin/samueldrouin.github.io.git"
     static let github = URL(string: "https://github.com/samueldrouin/samueldrouin.github.io")!
     static var ajoutsJSON: URL { site.appendingPathComponent("assets/ajouts.json") }
